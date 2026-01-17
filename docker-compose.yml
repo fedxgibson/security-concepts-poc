@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  # Vulnerable application (Victim Site) - Running on port 8080
+  vulnerable-app:
+    build:
+      context: ./vulnerable-app
+    container_name: csrf-vulnerable-app
+    ports:
+      - "8080:5000"
+    environment:
+      - FLASK_ENV=development
+      - FLASK_DEBUG=1
+    networks:
+      - csrf-network
+    volumes:
+      - ./vulnerable-app:/app
+    command: python app.py
+
+  # Malicious application (Attacker Site) - Running on port 8081
+  malicious-site:
+    build:
+      context: ./malicious-site
+    container_name: csrf-malicious-site
+    ports:
+      - "8081:80"
+    networks:
+      - csrf-network
+    depends_on:
+      - vulnerable-app
+
+networks:
+  csrf-network:
+    driver: bridge
